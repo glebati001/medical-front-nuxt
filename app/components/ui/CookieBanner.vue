@@ -6,15 +6,23 @@ import BaseButton from './BaseButton.vue'
 const KEY = 'mst:cookies-accepted'
 const visible = ref(false)
 
+// Pathiq SDK loads async from <head>; wait for it if it isn't ready yet.
+function grantPathiq() {
+  const send = () => (window as any).pathiq?.setConsent({ analytics: true })
+  if ((window as any).pathiq) return send()
+  document.querySelector('script[src*="pathiq.min.js"]')?.addEventListener('load', send, { once: true })
+}
+
 onMounted(() => {
-  if (typeof localStorage !== 'undefined' && !localStorage.getItem(KEY)) {
-    visible.value = true
-  }
+  if (typeof localStorage === 'undefined') return
+  if (localStorage.getItem(KEY)) grantPathiq()
+  else visible.value = true
 })
 
 const accept = () => {
   if (typeof localStorage !== 'undefined') localStorage.setItem(KEY, '1')
   visible.value = false
+  grantPathiq()
 }
 </script>
 

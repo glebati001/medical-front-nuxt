@@ -112,6 +112,13 @@ export default defineNuxtConfig({
       ],
       script: [
         {
+          key: 'pathiq',
+          async: true,
+          src: 'https://in.130-61-168-68.sslip.io/sdk/pathiq.min.js',
+          'data-key': 'pk_kz_cpe333ht4mn7kehoawdntebruy',
+          'data-endpoint': 'https://in.130-61-168-68.sslip.io',
+        },
+        {
           key: 'google-ads-gtag',
           async: true,
           src: 'https://www.googletagmanager.com/gtag/js?id=AW-18279922208',
