@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { trackGoogleAdsWhatsAppConversion } from '@/composables/useGoogleAds'
 
-const whatsappUrl = 'https://wa.me/77752540351'
+const whatsappText =
+  'Здравствуйте! Обращаюсь через сайт MEDCORE GROUP (medcoregroup.kz).\n\nМеня интересует медицинское оборудование. Прошу связаться со мной для консультации и уточнения стоимости.'
+const whatsappUrl = `https://wa.me/77752540351?text=${encodeURIComponent(whatsappText)}`
 
 function onWhatsAppClick() {
   trackGoogleAdsWhatsAppConversion(whatsappUrl)
