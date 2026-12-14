@@ -1,9 +1,12 @@
-const BACKEND_ORIGIN = (process.env.NUXT_BACKEND_ORIGIN ?? 'http://localhost:3001').replace(/\/$/, '')
+// Карта сайта товаров.
+// Раньше любая ошибка запроса молча превращалась в пустой список, и products.xml
+// уходил в поисковики без единого URL. Теперь:
+//  - запрос повторяет то, что делает витрина (GET /products?limit=100), без лишних параметров;
+//  - если NUXT_BACKEND_ORIGIN не задан, берём публичный API (NUXT_PUBLIC_API_BASE);
+//  - URL строится по id — так же, как ссылки в карточках (/product/:id);
+//  - ошибки пишутся в лог, чтобы проблему было видно.
 const PAGE_LIMIT = 100
-
-type ProductsResponse =
-  | { data?: ProductSitemapItem[]; totalPages?: number }
-  | ProductSitemapItem[]
+const MAX_PAGES = 50
 
 type ProductSitemapItem = {
   id?: string | number
@@ -11,38 +14,47 @@ type ProductSitemapItem = {
   updatedAt?: string
 }
 
-function apiUrl(path: string, query: Record<string, string | number> = {}) {
-  const base = BACKEND_ORIGIN.endsWith('/api/v1') ? BACKEND_ORIGIN : `${BACKEND_ORIGIN}/api/v1`
-  const url = new URL(`${base}/${path}`)
-  for (const [key, value] of Object.entries(query)) url.searchParams.set(key, String(value))
-  return url.toString()
+type ProductsResponse =
+  | ProductSitemapItem[]
+  | { data?: ProductSitemapItem[]; totalPages?: number; meta?: { totalPages?: number } }
+
+function apiBase(): string {
+  const origin = process.env.NUXT_BACKEND_ORIGIN?.replace(/\/$/, '')
+  if (origin) return origin.endsWith('/api/v1') ? origin : `${origin}/api/v1`
+  const publicBase = process.env.NUXT_PUBLIC_API_BASE?.replace(/\/$/, '')
+  return publicBase || 'http://localhost:3001/api/v1'
 }
 
 export default defineEventHandler(async () => {
-  try {
-    const list: ProductSitemapItem[] = []
+  const base = apiBase()
+  const list: ProductSitemapItem[] = []
 
-    for (let page = 1; page <= 100; page += 1) {
-      const res = await $fetch<ProductsResponse>(
-        apiUrl('products', { page, limit: PAGE_LIMIT }),
-        { timeout: 10000 },
-      )
+  try {
+    for (let page = 1; page <= MAX_PAGES; page += 1) {
+      const query: Record<string, number> = { limit: PAGE_LIMIT }
+      if (page > 1) query.page = page
+      const res = await $fetch<ProductsResponse>(`${base}/products`, { query, timeout: 15000 })
+
       const batch = Array.isArray(res) ? res : (res?.data ?? [])
       list.push(...batch)
 
-      const totalPages = Array.isArray(res) ? page : (res.totalPages ?? page)
+      const totalPages = Array.isArray(res) ? 1 : (res?.totalPages ?? res?.meta?.totalPages ?? 1)
       if (page >= totalPages || batch.length < PAGE_LIMIT) break
     }
-
-    return list
-      .filter((p) => p.slug ?? p.id)
-      .map((p) => ({
-        loc: `/product/${p.slug ?? p.id}`,
-        priority: 0.8,
-        changefreq: 'weekly' as const,
-        ...(p.updatedAt ? { lastmod: p.updatedAt.slice(0, 10) } : {}),
-      }))
-  } catch {
-    return []
+  } catch (err) {
+    console.error('[sitemap/products] не удалось получить товары:', (err as Error)?.message ?? err)
   }
+
+  if (!list.length) console.warn(`[sitemap/products] пустой список товаров (API: ${base})`)
+
+  const seen = new Set<string>()
+  return list
+    .map((p) => ({ p, key: String(p.id ?? p.slug ?? '') }))
+    .filter(({ key }) => key && !seen.has(key) && seen.add(key))
+    .map(({ p, key }) => ({
+      loc: `/product/${encodeURIComponent(key)}`,
+      priority: 0.8,
+      changefreq: 'weekly' as const,
+      ...(p.updatedAt ? { lastmod: p.updatedAt.slice(0, 10) } : {}),
+    }))
 })

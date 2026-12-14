@@ -462,6 +462,7 @@
     "ctaBtn": "⚡ Получить КП за 2 часа",
     "details": "Подробнее",
     "urgencyLeft": "Осталось {n} шт.",
+    "deliveryDays": "Доставка {n} дн.",
     "discountUntil": "Скидка {n}% до {date}"
   },
   "cartReminder": {

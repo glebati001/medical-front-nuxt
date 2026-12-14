@@ -462,6 +462,7 @@
     "ctaBtn": "⚡ 2 сағатта КҰ алу",
     "details": "Толығырақ",
     "urgencyLeft": "{n} дана қалды",
+    "deliveryDays": "Жеткізу {n} күн",
     "discountUntil": "{n}% жеңілдік {date}-ге дейін"
   },
   "cartReminder": {

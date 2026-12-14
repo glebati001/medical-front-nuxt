@@ -13,10 +13,12 @@ import LogoStrip from '@/components/ui/LogoStrip.vue'
 import PublicationsTabs from '@/components/home/PublicationsTabs.vue'
 import { useProductsDataStore } from '@/stores/productsData'
 import { useBrandsDataStore } from '@/stores/brandsData'
+import { usePublicationsDataStore } from '@/stores/publicationsData'
 import { useMeta } from '@/composables/useMeta'
 
 const productsStore = useProductsDataStore()
 const brandsStore = useBrandsDataStore()
+const publicationsStore = usePublicationsDataStore()
 const popular = computed(() => productsStore.items.slice(0, 8))
 const brandNames = computed(() =>
   brandsStore.items.slice(0, 8).map((b: { name: string }) => ({ name: b.name })),
@@ -84,6 +86,8 @@ useMeta({
 await Promise.all([
   useAsyncData('productsData', () => productsStore.load()),
   useAsyncData('brandsData', () => brandsStore.load()),
+  // Статьи грузим на сервере, чтобы блог был виден поисковикам, а не только после загрузки JS
+  useAsyncData('publicationsData', () => publicationsStore.load()),
 ])
 </script>
 
