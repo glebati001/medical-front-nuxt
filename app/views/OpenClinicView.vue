@@ -175,7 +175,7 @@ useMeta({
         <div class="cta-card">
           <div class="cta-text">
             <h2 class="cta-title">Готовы оснастить вашу клинику?</h2>
-            <p class="cta-sub">Бесплатный расчёт стоимости оснащения — в течение 24 часов</p>
+            <p class="cta-sub">Бесплатное коммерческое предложение по оснащению — за 2 часа</p>
           </div>
           <button type="button" class="btn btn--primary btn--lg" @click="ui.openQuote()">
             Получить коммерческое предложение

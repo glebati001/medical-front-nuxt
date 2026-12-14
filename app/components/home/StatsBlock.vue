@@ -6,9 +6,9 @@ const { t } = useI18n()
 
 const stats = computed(() => [
   { value: '100+', label: t('home.stats.unitsSupplied') },
-  { value: '20+', label: t('home.stats.partners') },
-  { value: '5+', label: t('home.stats.regions') },
-  { value: '10+', label: t('home.stats.brands') },
+  { value: '50+', label: t('home.stats.partners') },
+  { value: '20+', label: t('home.stats.brands') },
+  { value: '10+', label: t('home.stats.countries'), note: t('home.stats.countriesList') },
 ])
 </script>
 
@@ -21,12 +21,20 @@ const stats = computed(() => [
       <div v-for="s in stats" :key="s.label" class="card">
         <div class="value">{{ s.value }}</div>
         <p>{{ s.label }}</p>
+        <p v-if="s.note" class="note">{{ s.note }}</p>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
+.note {
+  margin-top: -6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
 .section-header {
   margin-bottom: var(--space-5);
 }

@@ -128,6 +128,7 @@
     "ctaBtn": "Get offer in 2 hours",
     "details": "Details",
     "urgencyLeft": "{n} left",
+    "deliveryDays": "Delivery {n} days",
     "discountUntil": "{n}% off until {date}"
   },
   "quoteModal": {

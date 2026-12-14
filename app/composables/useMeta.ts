@@ -71,7 +71,12 @@ export function useMeta(options: MetaOptions) {
 
   const head = computed(() => {
     const rawTitle = options.title()
-    const fullTitle = rawTitle ? `${rawTitle}${SUFFIX}` : SITE_NAME
+    // Не дублируем название бренда, если оно уже есть в заголовке страницы
+    const fullTitle = !rawTitle
+      ? SITE_NAME
+      : rawTitle.includes(SITE_NAME)
+        ? rawTitle
+        : `${rawTitle}${SUFFIX}`
     const url = options.canonical?.() ?? BASE_URL + route.path
     const ogType = options.ogType?.() ?? 'website'
     const ogImage = options.ogImage?.() || DEFAULT_OG_IMAGE

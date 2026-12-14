@@ -112,6 +112,21 @@ const ratingStars = computed(() => {
   return '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r))
 })
 
+// Убираем непарные кавычки, оставшиеся из админки («…» / "…")
+const socialProofText = computed(() =>
+  (props.product.socialProof ?? '').replace(/^[\s«»"„“”']+|[\s«»"„“”']+$/g, '').trim(),
+)
+
+// Если срок указан только числом или диапазоном («12-18»), добавляем единицу
+const deliveryText = computed(() => {
+  const raw = String(props.product.deliveryDays ?? '').trim()
+  if (!raw) return ''
+  if (/^\d+(\s*[-–]\s*\d+)?$/.test(raw)) {
+    return t('productCard.deliveryDays', { n: raw.replace(/\s*[-–]\s*/, '–') })
+  }
+  return raw
+})
+
 const quickSpecs = computed(() => (props.product.quickSpecs ?? []).slice(0, 4))
 const highlights = computed(() => (props.product.highlights ?? []).slice(0, 4))
 
@@ -196,7 +211,7 @@ function openQuote() {
           <div v-if="product.priceNote" class="price-note">{{ product.priceNote }}</div>
         </div>
         <div class="price-right">
-          <div v-if="product.deliveryDays" class="delivery">✈️ {{ product.deliveryDays }}</div>
+          <div v-if="deliveryText" class="delivery">✈️ {{ deliveryText }}</div>
           <div class="stock" :class="`stock--${product.stockStatus ?? 'in_stock'}`">
             <span class="stock-dot"></span>
             {{ stockLabel }}
@@ -221,13 +236,8 @@ function openQuote() {
       ⏳ {{ urgencyComputed }}
     </div>
 
-    <div v-if="product.socialProof" class="social-proof">
-      <span class="avatars">
-        <span class="avatar">К</span>
-        <span class="avatar">М</span>
-        <span class="avatar">+</span>
-      </span>
-      <span class="social-text">{{ product.socialProof }}</span>
+    <div v-if="socialProofText" class="social-proof">
+      <span class="social-text">{{ socialProofText }}</span>
     </div>
   </article>
 </template>
@@ -607,22 +617,5 @@ function openQuote() {
   border-top: 1px solid var(--color-border);
 }
 
-.avatars { display: inline-flex; }
-
-.avatar {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #e2e8f4;
-  color: #1a4b8c;
-  font-size: 10px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid #fff;
-  margin-left: -6px;
-}
-
-.avatar:first-child { margin-left: 0; }
 .social-text { line-height: 1.3; }
 </style>
