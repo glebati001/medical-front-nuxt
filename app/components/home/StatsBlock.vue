@@ -7,8 +7,8 @@ const { t } = useI18n()
 const stats = computed(() => [
   { value: '100+', label: t('home.stats.unitsSupplied') },
   { value: '50+', label: t('home.stats.partners') },
-  { value: '10+', label: t('home.stats.brands') },
-  { value: '6', label: t('home.stats.countries'), note: t('home.stats.countriesList') },
+  { value: '20+', label: t('home.stats.brands') },
+  { value: '10+', label: t('home.stats.countries'), note: t('home.stats.countriesList') },
 ])
 </script>
 

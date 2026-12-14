@@ -15,7 +15,7 @@ const features = computed(() => [
 const metrics = computed(() => [
   { value: '100+', label: t('home.hero.metrics.projects') },
   { value: '50+', label: t('home.hero.metrics.partners') },
-  { value: '10+', label: t('home.hero.metrics.brands') },
+  { value: '20+', label: t('home.hero.metrics.brands') },
 ])
 </script>
 
